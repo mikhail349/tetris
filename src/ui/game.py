@@ -1,7 +1,7 @@
 import arcade
 
 from src.domain.field import Field
-from src.domain.tetrominoes import Tetromino
+from src.domain.tetrominoes import TetrominoType
 
 TITLE = 'Tetris'
 SCREEN_WIDTH = 1280
@@ -9,7 +9,15 @@ SCREEN_HEIGHT = 720
 BACKGROUND_COLOR = arcade.color.TROLLEY_GREY
 CELL_SIZE = 20
 
-TETROMINO_COLORS = {Tetromino.I: arcade.color.CYAN, Tetromino.O: arcade.color.YELLOW}
+TETROMINO_TYPE_COLORS = {
+    TetrominoType.I: arcade.color.CYAN,
+    TetrominoType.O: arcade.color.YELLOW,
+    TetrominoType.T: arcade.color.PURPLE,
+    TetrominoType.S: arcade.color.GREEN,
+    TetrominoType.Z: arcade.color.RED,
+    TetrominoType.J: arcade.color.BLUE,
+    TetrominoType.L: arcade.color.ORANGE,
+}
 EMPTY_CELL_COLOR = arcade.color.ONYX
 
 
@@ -47,8 +55,12 @@ def _get_camera_position(field: Field) -> tuple[float, float]:
 def _draw_field(field: Field) -> None:
     for row_ix in range(len(field.cells)):
         for col_ix in range(len(field.cells[row_ix])):
-            tetromino = field.cells[row_ix][col_ix]
-            cell_color = TETROMINO_COLORS[tetromino] if tetromino else EMPTY_CELL_COLOR
+            tetromino_type = field.cells[row_ix][col_ix]
+            cell_color = (
+                TETROMINO_TYPE_COLORS[tetromino_type]
+                if tetromino_type
+                else EMPTY_CELL_COLOR
+            )
             arcade.draw_lbwh_rectangle_filled(
                 col_ix * CELL_SIZE,
                 row_ix * CELL_SIZE,
