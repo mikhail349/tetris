@@ -1,4 +1,4 @@
-from .game import Game
+from .ui.game import Game
 
 
 def main():
