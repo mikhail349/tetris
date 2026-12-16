@@ -1,6 +1,6 @@
 import arcade
 
-from src.domain.field import Field
+from src.domain.field import FallingTetromino, Field
 from src.domain.tetrominoes import TetrominoType
 
 TITLE = 'Tetris'
@@ -8,6 +8,8 @@ SCREEN_WIDTH = 1280
 SCREEN_HEIGHT = 720
 BACKGROUND_COLOR = arcade.color.TROLLEY_GREY
 CELL_SIZE = 20
+FREE_FALLING_INTERVAL = 0.8
+SPEED_FALLING_INTERVAL = 0.04
 
 TETROMINO_TYPE_COLORS = {
     TetrominoType.I: arcade.color.CYAN,
@@ -28,6 +30,9 @@ class Game(arcade.Window):
         self.background_color = BACKGROUND_COLOR
 
         self.field = Field()
+        self.falling_timer = 0.0
+        self.falling_interval = FREE_FALLING_INTERVAL
+
         self.world_camera = arcade.Camera2D(position=_get_camera_position(self.field))
 
     def on_draw(self) -> None:
@@ -35,15 +40,26 @@ class Game(arcade.Window):
         self.world_camera.use()
 
         _draw_field(self.field)
+        _draw_falling_tetromino(self.field.falling_tetromino)
 
     def on_update(self, dt: float) -> None:
-        pass
+        self.falling_timer += dt
+        if self.falling_timer >= self.falling_interval:
+            self.falling_timer = 0.0
+            self.field.fall_one_row()
 
     def on_key_press(self, symbol: int, *args, **kwargs) -> None:
-        pass
+        if symbol == arcade.key.DOWN:
+            self.falling_interval = SPEED_FALLING_INTERVAL
+
+        if symbol == arcade.key.LEFT:
+            self.field.move_one_col(direction=-1)
+        elif symbol == arcade.key.RIGHT:
+            self.field.move_one_col(direction=+1)
 
     def on_key_release(self, symbol: int, *args, **kwargs) -> None:
-        pass
+        if symbol == arcade.key.DOWN:
+            self.falling_interval = FREE_FALLING_INTERVAL
 
 
 def _get_camera_position(field: Field) -> tuple[float, float]:
@@ -67,4 +83,26 @@ def _draw_field(field: Field) -> None:
                 CELL_SIZE,
                 CELL_SIZE,
                 cell_color,
+            )
+
+
+def _draw_falling_tetromino(falling_tetromino: FallingTetromino) -> None:
+    tetromino_height = len(falling_tetromino.tetromino)
+
+    for row_ix in reversed(range(tetromino_height)):
+        reversed_row_ix = tetromino_height - 1 - row_ix
+        cell_row_ix = falling_tetromino.field_position[1] + reversed_row_ix
+
+        for col_ix in range(len(falling_tetromino.tetromino[row_ix])):
+            tetromino_type = falling_tetromino.tetromino[row_ix][col_ix]
+            if tetromino_type is None:
+                continue
+
+            cell_col_ix = falling_tetromino.field_position[0] + col_ix
+            arcade.draw_lbwh_rectangle_filled(
+                cell_col_ix * CELL_SIZE,
+                cell_row_ix * CELL_SIZE,
+                CELL_SIZE,
+                CELL_SIZE,
+                TETROMINO_TYPE_COLORS[tetromino_type],
             )
