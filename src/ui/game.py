@@ -1,6 +1,6 @@
 import arcade
 
-from src.domain.field import FallingTetromino, Field
+from src.domain.field import Field, OverFieldTetromino
 from src.domain.tetrominoes import TetrominoType
 
 TITLE = 'Tetris'
@@ -40,7 +40,7 @@ class Game(arcade.Window):
         self.world_camera.use()
 
         _draw_field(self.field)
-        _draw_falling_tetromino(self.field.falling_tetromino)
+        _draw_falling_tetromino(self.field, self.field.falling_tetromino)
 
     def on_update(self, dt: float) -> None:
         self.falling_timer += dt
@@ -86,16 +86,19 @@ def _draw_field(field: Field) -> None:
             )
 
 
-def _draw_falling_tetromino(falling_tetromino: FallingTetromino) -> None:
-    tetromino_height = len(falling_tetromino.tetromino)
+def _draw_falling_tetromino(
+    field: Field, falling_tetromino: OverFieldTetromino
+) -> None:
+    tetromino_geometry = field.get_tetromino_geometry(falling_tetromino.tetromino)
+    tetromino_height = len(tetromino_geometry.matrix)
 
     for row_ix in reversed(range(tetromino_height)):
         reversed_row_ix = tetromino_height - 1 - row_ix
         cell_row_ix = falling_tetromino.field_position[1] + reversed_row_ix
 
-        for col_ix in range(len(falling_tetromino.tetromino[row_ix])):
-            tetromino_type = falling_tetromino.tetromino[row_ix][col_ix]
-            if tetromino_type is None:
+        for col_ix in range(len(tetromino_geometry.matrix[row_ix])):
+            cell_value = tetromino_geometry.matrix[row_ix][col_ix]
+            if cell_value is None:
                 continue
 
             cell_col_ix = falling_tetromino.field_position[0] + col_ix
@@ -104,5 +107,5 @@ def _draw_falling_tetromino(falling_tetromino: FallingTetromino) -> None:
                 cell_row_ix * CELL_SIZE,
                 CELL_SIZE,
                 CELL_SIZE,
-                TETROMINO_TYPE_COLORS[tetromino_type],
+                TETROMINO_TYPE_COLORS[falling_tetromino.tetromino.type_],
             )

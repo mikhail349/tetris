@@ -1,15 +1,12 @@
 import pytest
 
 from src.domain.field import Field
-from src.domain.tetrominoes import TetrominoType as TT
+from src.domain.tetrominoes import Tetromino, TetrominoType
 
 
 @pytest.fixture
 def square_tetromino():
-    return [
-        [TT.O, TT.O],
-        [TT.O, TT.O],
-    ]
+    return Tetromino(type_=TetrominoType.O)
 
 
 @pytest.fixture
